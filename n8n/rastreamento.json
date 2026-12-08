@@ -1,0 +1,122 @@
+{
+  "id": "g6Rastreamento01",
+  "name": "G6 - Registrar rastreamento integrado",
+  "active": false,
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Receber rastreamento",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "g6-rastreamento-webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rastreamento-g6",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "transform",
+      "name": "Validar e transformar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const entrada = $input.first().json;\nif (entrada.headers['x-integration-token'] !== $env.INTERNAL_TOKEN) {\n  throw new Error('Credencial de integração inválida');\n}\nconst d = entrada.body;\nif (!d.eventId || !d.trackingCode || !['IN_TRANSIT','OUT_FOR_DELIVERY','DELIVERED'].includes(d.status)\n    || !d.location?.city || !/^[A-Z]{2}$/.test(d.location?.state || '') || !Number.isFinite(Date.parse(d.occurredAt))) {\n  throw new Error('Mensagem de rastreamento inválida');\n}\n// Transformação: cidade e UF viram o campo local do sistema de rastreamento.\n// A origem identifica que o registro passou pela automação.\nreturn [{ json: {eventoId:d.eventId,codigo:d.trackingCode,status:d.status,\n    local:`${d.location.city} - ${d.location.state}`,ocorridoEm:d.occurredAt,origem:'n8n'}\n}];"
+      }
+    },
+    {
+      "id": "http",
+      "name": "Registrar em outro sistema",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://rastreamento:8091/api/rastreamentos",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Integration-Token",
+              "value": "={{ $env.INTERNAL_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "response",
+      "name": "Responder ao consumidor",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receber rastreamento": {
+      "main": [
+        [
+          {
+            "node": "Validar e transformar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar e transformar": {
+      "main": [
+        [
+          {
+            "node": "Registrar em outro sistema",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar em outro sistema": {
+      "main": [
+        [
+          {
+            "node": "Responder ao consumidor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

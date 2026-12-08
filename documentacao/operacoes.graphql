@@ -1,0 +1,41 @@
+# Executar UMA operação por vez no editor http://127.0.0.1:8090/graphql.
+# Substitua IDs/códigos pelos retornados no seu PC.
+query ConsultarClientes {
+  clientes { id nome email }
+}
+
+query EncomendasDoCliente {
+  encomendas(clienteId: 1) { id codigo descricao destino status }
+}
+
+mutation NovoCliente {
+  cadastrarCliente(nome: "Cliente Vídeo Lucas", email: "lucas-video-01@example.test") {
+    id nome email
+  }
+}
+
+mutation NovaEncomenda {
+  registrarEncomenda(clienteId: 1, codigo: "G6-LUCAS-VIDEO-01",
+    descricao: "Livros da apresentação", destino: "Goiânia - GO") {
+    id codigo status
+  }
+}
+
+mutation NovaMovimentacao {
+  movimentarEncomenda(codigo: "G6-LUCAS-VIDEO-01", situacao: "EM_TRANSITO", cidade: "Goiânia", uf: "go") {
+    id etapa original
+  }
+}
+
+query VerTraducao {
+  eventos(limite: 5) { id etapa publicado original traduzido n8nPayload }
+}
+
+query VerHistorico {
+  historico(codigo: "G6-LUCAS-VIDEO-01")
+}
+
+# Validação intencional: deve retornar errors, sem cadastrar cliente.
+mutation DemonstrarValidacao {
+  cadastrarCliente(nome: "A", email: "invalido") { id }
+}

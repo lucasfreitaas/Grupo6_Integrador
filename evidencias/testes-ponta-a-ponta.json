@@ -1,0 +1,175 @@
+{
+  "executado_em": "2026-12-07T23:56:17.446603+00:00",
+  "tipo": "Ponta a ponta real: PostgreSQL, GraphQL, RabbitMQ e n8n",
+  "codigo": "G6-TESTE-60F4CABC",
+  "evento_id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+  "resultados": [
+    {
+      "teste": "Mutation cadastrar cliente",
+      "ok": true,
+      "detalhe": {
+        "data": {
+          "cadastrarCliente": {
+            "id": 8,
+            "nome": "Cliente TESTE 60f4cabc",
+            "email": "teste-60f4cabc@example.test"
+          }
+        }
+      }
+    },
+    {
+      "teste": "E-mail duplicado rejeitado",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Entrada inválida rejeitada",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Mutation registrar encomenda",
+      "ok": true,
+      "detalhe": {
+        "data": {
+          "registrarEncomenda": {
+            "id": 6,
+            "codigo": "G6-TESTE-60F4CABC",
+            "status": "REGISTERED"
+          }
+        }
+      }
+    },
+    {
+      "teste": "Queries clientes e encomendas por cliente",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Mutation gera evento na outbox",
+      "ok": true,
+      "detalhe": {
+        "data": {
+          "movimentarEncomenda": {
+            "id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+            "etapa": "PENDENTE",
+            "original": {
+              "uf": "go",
+              "cidade": "Goiânia",
+              "situacao": "EM_TRANSITO",
+              "evento_id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+              "ocorrido_em": "2026-12-07T23:56:12.278186+00:00",
+              "codigo_rastreio": "G6-TESTE-60F4CABC"
+            }
+          }
+        }
+      }
+    },
+    {
+      "teste": "RabbitMQ publica e traduz mensagem",
+      "ok": true,
+      "detalhe": {
+        "original": {
+          "uf": "go",
+          "cidade": "Goiânia",
+          "situacao": "EM_TRANSITO",
+          "evento_id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+          "ocorrido_em": "2026-12-07T23:56:12.278186+00:00",
+          "codigo_rastreio": "G6-TESTE-60F4CABC"
+        },
+        "traduzido": {
+          "status": "IN_TRANSIT",
+          "eventId": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+          "location": {
+            "city": "Goiânia",
+            "state": "GO"
+          },
+          "occurredAt": "2026-12-07T23:56:12.278186+00:00",
+          "trackingCode": "G6-TESTE-60F4CABC"
+        }
+      }
+    },
+    {
+      "teste": "n8n valida, transforma e registra por GraphQL",
+      "ok": true,
+      "detalhe": {
+        "local": "Goiânia - GO",
+        "codigo": "G6-TESTE-60F4CABC",
+        "origem": "n8n",
+        "status": "IN_TRANSIT",
+        "eventoId": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+        "ocorridoEm": "2026-12-07T23:56:12.278186+00:00"
+      }
+    },
+    {
+      "teste": "Histórico persistido no PostgreSQL",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Registro no segundo sistema e banco independente",
+      "ok": true,
+      "detalhe": [
+        {
+          "evento_id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+          "codigo": "G6-TESTE-60F4CABC",
+          "status": "IN_TRANSIT",
+          "local": "Goiânia - GO",
+          "ocorrido_em": "2026-12-07T23:56:12.278186+00:00",
+          "origem": "n8n",
+          "registrado_em": "2026-12-07T23:56:13.390592+00:00"
+        }
+      ]
+    },
+    {
+      "teste": "Callback interno sem credencial rejeitado",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Callback divergente do evento rejeitado",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Callback idempotente",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Reentrega RabbitMQ não duplica histórico",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Mensagem inválida encaminhada para fila de rejeitados",
+      "ok": true,
+      "detalhe": null
+    },
+    {
+      "teste": "Consulta final retorna status e histórico",
+      "ok": true,
+      "detalhe": {
+        "data": {
+          "historico": [
+            {
+              "evento_id": "e9c40b3c-ec5e-45c3-a7bf-ff3e47437c20",
+              "encomenda_id": 6,
+              "status": "IN_TRANSIT",
+              "local": "Goiânia - GO",
+              "ocorrido_em": "2026-12-07 23:56:12.278186+00:00",
+              "origem": "n8n",
+              "registrado_em": "2026-12-07 23:56:13.419055+00:00"
+            }
+          ],
+          "encomendas": [
+            {
+              "codigo": "G6-TESTE-60F4CABC",
+              "status": "IN_TRANSIT"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

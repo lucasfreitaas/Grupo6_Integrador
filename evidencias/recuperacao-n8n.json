@@ -1,0 +1,16 @@
+﻿{
+    "ok":  true,
+    "depois":  {
+                   "id":  "b8ce8927-7612-4d8a-93c0-d754756c21d0",
+                   "etapa":  "CONCLUIDO",
+                   "publicado":  true
+               },
+    "antes":  {
+                  "id":  "b8ce8927-7612-4d8a-93c0-d754756c21d0",
+                  "etapa":  "TRADUZIDO",
+                  "publicado":  true
+              },
+    "registros_no_segundo_sistema":  1,
+    "evento":  "b8ce8927-7612-4d8a-93c0-d754756c21d0",
+    "codigo":  "G6-RECUP-4D7BC6DA"
+}

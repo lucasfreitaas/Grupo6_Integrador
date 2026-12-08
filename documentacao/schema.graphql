@@ -1,0 +1,50 @@
+type Cliente {
+  id: Int!
+  nome: String!
+  email: String!
+}
+
+"""Date with time (isoformat)"""
+scalar DateTime
+
+type Encomenda {
+  id: Int!
+  clienteId: Int!
+  codigo: String!
+  descricao: String!
+  destino: String!
+  status: String!
+  atualizadoEm: DateTime!
+}
+
+type Evento {
+  id: String!
+  encomendaId: Int!
+  original: JSON!
+  traduzido: JSON
+  n8nPayload: JSON
+  etapa: String!
+  publicado: Boolean!
+  erro: String
+  criadoEm: DateTime!
+  confirmadoEm: DateTime
+}
+
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf).
+"""
+scalar JSON @specifiedBy(url: "https://ecma-international.org/wp-content/uploads/ECMA-404_2nd_edition_december_2017.pdf")
+
+type Mutation {
+  cadastrarCliente(nome: String!, email: String!): Cliente!
+  registrarEncomenda(clienteId: Int!, codigo: String!, descricao: String!, destino: String!): Encomenda!
+  movimentarEncomenda(codigo: String!, situacao: String!, cidade: String!, uf: String!): Evento!
+  confirmarRastreamento(eventoId: String!, codigo: String!, status: String!, local: String!, ocorridoEm: String!, origem: String!): JSON!
+}
+
+type Query {
+  clientes: [Cliente!]!
+  encomendas(clienteId: Int = null): [Encomenda!]!
+  eventos(limite: Int! = 30): [Evento!]!
+  historico(codigo: String!): JSON!
+}

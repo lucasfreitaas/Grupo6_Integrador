@@ -1,0 +1,2 @@
+# Interface operacional
+Herdar a sobriedade da interface Financeiro: fundo claro, texto escuro, azul para ações, tabelas e formulários convencionais. Sem ilustrações, slogans, métricas decorativas ou gradientes. Tipografia Segoe UI, foco visível, estados de erro e sucesso textuais. Operação principal: selecionar encomenda, enviar movimentação e acompanhar confirmação assíncrona. Área de evidências separada dos controles operacionais. Celulares empilham os formulários; tabelas têm rolagem horizontal.

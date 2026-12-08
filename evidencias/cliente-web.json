@@ -1,0 +1,34 @@
+{
+  "requisicao": {
+    "query": "mutation($codigo:String!,$situacao:String!,$cidade:String!,$uf:String!){movimentarEncomenda(codigo:$codigo,situacao:$situacao,cidade:$cidade,uf:$uf){id encomendaId etapa publicado original traduzido n8nPayload erro criadoEm confirmadoEm}}",
+    "variables": {
+      "cidade": "Goiânia",
+      "codigo": "G6-INTERFACE-20261207",
+      "situacao": "EM_TRANSITO",
+      "uf": "GO"
+    }
+  },
+  "resposta": {
+    "data": {
+      "movimentarEncomenda": {
+        "confirmadoEm": null,
+        "criadoEm": "2026-12-07T23:57:43.119634+00:00",
+        "encomendaId": 8,
+        "erro": null,
+        "etapa": "PENDENTE",
+        "id": "3e1387b2-fda7-4866-970e-302d2f686282",
+        "n8nPayload": null,
+        "original": {
+          "cidade": "Goiânia",
+          "codigo_rastreio": "G6-INTERFACE-20261207",
+          "evento_id": "3e1387b2-fda7-4866-970e-302d2f686282",
+          "ocorrido_em": "2026-12-07T23:57:43.113574+00:00",
+          "situacao": "EM_TRANSITO",
+          "uf": "GO"
+        },
+        "publicado": false,
+        "traduzido": null
+      }
+    }
+  }
+}

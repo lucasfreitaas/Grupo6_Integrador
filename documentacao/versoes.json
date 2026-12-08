@@ -1,0 +1,20 @@
+{
+  "python": "Python 3.12.16",
+  "postgres": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)",
+  "rabbitmq": "4.4.1",
+  "n8n": "3.4.5",
+  "imagens": {
+    "python:3.12-slim": [
+      "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+    ],
+    "postgres:17": [
+      "postgres@sha256:b8faeff7712663c2773a190181e1246e37e364b887611c04658c28b44e2408fe"
+    ],
+    "rabbitmq:4-management": [
+      "rabbitmq@sha256:d74949457982b2e9d353f8c983f6b490b3b19b83c75209761c338df4c886fc52"
+    ],
+    "docker.n8n.io/n8nio/n8n:3.4.5": [
+      "docker.n8n.io/n8nio/n8n@sha256:099941b764c43f6f3acd2683714fe32abb3a7eb3a2f3cb9ace1c7ad9bd0d668d"
+    ]
+  }
+}

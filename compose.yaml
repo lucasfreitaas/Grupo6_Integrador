@@ -1,0 +1,88 @@
+name: grupo6-logistica
+x-app: &app
+  build: .
+  image: grupo6-logistica:local
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql://logistica:${DB_PASSWORD:?Execute iniciar.ps1}@postgres:5432/logistica
+    TRACKING_DATABASE_URL: postgresql://logistica:${DB_PASSWORD:?Execute iniciar.ps1}@postgres:5432/rastreamento
+    RABBIT_HOST: rabbitmq
+    RABBIT_USER: logistica
+    RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Execute iniciar.ps1}
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Execute iniciar.ps1}
+    N8N_WEBHOOK: http://n8n:5678/webhook/rastreamento-g6
+  depends_on:
+    postgres: {condition: service_healthy}
+    rabbitmq: {condition: service_healthy}
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: logistica
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Execute iniciar.ps1}
+      POSTGRES_DB: logistica
+    ports: ["127.0.0.1:55433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logistica -d logistica"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: logistica
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Execute iniciar.ps1}
+    ports: ["127.0.0.1:5673:5672", "127.0.0.1:15673:15672"]
+    volumes: ["rabbitdata:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8090:8090"]
+  produtor:
+    <<: *app
+    command: ["python", "-m", "app.workers", "produtor"]
+  tradutor:
+    <<: *app
+    command: ["python", "-m", "app.workers", "tradutor"]
+  consumidor:
+    <<: *app
+    command: ["python", "-m", "app.workers", "consumidor"]
+  rastreamento:
+    <<: *app
+    command: ["uvicorn", "app.rastreamento:app", "--host", "0.0.0.0", "--port", "8091"]
+    ports: ["127.0.0.1:8091:8091"]
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.4.5
+    restart: unless-stopped
+    ports: ["127.0.0.1:5679:5678"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      N8N_WEBHOOK_URL: http://localhost:5679/
+      N8N_SECURE_COOKIE: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Execute iniciar.ps1}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_DEFAULT_LOCALE: pt-BR
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: all
+      EXECUTIONS_DATA_SAVE_ON_ERROR: all
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Execute iniciar.ps1}
+    volumes:
+      - n8ndata:/home/node/.n8n
+      - ./n8n:/import:ro
+volumes:
+  pgdata:
+  rabbitdata:
+  n8ndata:
